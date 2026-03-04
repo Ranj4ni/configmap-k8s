@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  MESSAGE: "Hello from ConfigMap"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: configmap-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: configmap-app
+  template:
+    metadata:
+      labels:
+        app: configmap-app
+    spec:
+      containers:
+      - name: app
+        image: configmap-app:v1
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3000
+        env:
+        - name: MESSAGE
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: MESSAGE
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: configmap-service
+spec:
+  selector:
+    app: configmap-app
+  ports:
+    - port: 80
+      targetPort: 3000
+  type: NodePort
